@@ -35,20 +35,20 @@ class NewTrackingObject():
         self.centroids = [] # observed along time
         self.disappeared = 0 # check for consecutive frames
         self.active = True # dead of alive
-        
+
         ######
         # statistics within the landfall area
         ######
         self.max_ldf = []
         self.min_ldf = []
         self.avr_ldf = []
-        self.med_ldf = []        
+        self.med_ldf = []
         # self.landfall_lat = None
         # self.landfall_lon = None
         # self.landfall_ivt = None
         # self.landfall_time = None
         self.landfall_angle = []
-        
+
         ######
         # statistics of the object along time
         ######
@@ -63,17 +63,31 @@ class NewTrackingObject():
     def add_centroid(self, centroid, obID):
         """
             Centroids of IVT contours per time step
-        """        
+        """
         #txt = f'Adding centroid {centroid} to object {obID}'
         # print(txt)
         self.centroids.append(centroid)
 
     def add_angle(self, angle):
+        """
+        Adds a given angle to the list of angles.
+        Parameters:
+            angle (float): The angle to be added to the list.
+        Returns:
+            None
+        """
         self.avr_angle.append(float(angle))
-        
+
     def add_aspect_ratio(self, aspect_ratio):
+        """
+        Adds a given aspect ratio to the list of aspect ratios.
+        Parameters:
+            aspect_ratio (float): The aspect ratio to be added to the list.
+        Returns:
+            None
+        """
         self.avr_aspect.append(float(aspect_ratio))
-        
+
     def add_ivtstats(self, ivtstats):
         """
             Statistics for the IVT contour per time step
@@ -86,7 +100,7 @@ class NewTrackingObject():
     def add_landfallstats(self, landfallstats, obID):
         """
             Statistics for the landfall IVT area per time step
-        """        
+        """
         if len(landfallstats) > 0:
             print(f'Adding landfall to object {obID}')
             self.max_ldf.append(float(landfallstats['max']))
@@ -127,7 +141,7 @@ class ObjectCollection(list):
         ObjectCollection class extends list functionality
         to perform especific duties on AR object lists
 
-        Attributes exported come from the NewTrackingObject class. 
+        Attributes exported come from the NewTrackingObject class.
     """
     def __init__(self):
         self.period_beginning = None
@@ -251,7 +265,7 @@ class ObjectTracker():
         # helps to print info to screen
         ######
         self.print = verboseprint(verbose)
-        
+
         ######
         # max distance to consider same object
         ######
@@ -262,9 +276,9 @@ class ObjectTracker():
         Updates the tracking of objects based on the detected centroids.
 
         Parameters:
-        detector (Detector): The detector object containing the detected 
+        detector (Detector): The detector object containing the detected
         centroids and other statistics.
-        
+
         time (any): The current timestamp.
 
         Returns:
@@ -299,6 +313,9 @@ class ObjectTracker():
         return self.objects
 
     def update_existing_objects(self, time, inputCentroids, ivtstats, landfallstats, ar_angles, ar_aspects):
+        """
+            Updates the tracking of existing objects based on the detected centroids.
+        """
         objectIDs = [o.id for o in self.objects if o.active]
         for obID in objectIDs:
             self.print(f'obID: {obID}')
@@ -356,7 +373,7 @@ class ObjectTracker():
         None
 
         Notes:
-        - Iterates over the provided lists of centroids, IVT statistics, 
+        - Iterates over the provided lists of centroids, IVT statistics,
           landfall statistics, and angles.
         - Registers each new object using the `register` method.
         - Prints the input centroid for each registered object if verbose mode is enabled.
@@ -406,27 +423,27 @@ class ObjectTracker():
 
 class Detector():
     """
-    The Detector class processes each time step to detect atmospheric 
-    rivers present in the scene. It returns all objects detected that 
+    The Detector class processes each time step to detect atmospheric
+    rivers present in the scene. It returns all objects detected that
     fit the threshold criteria.
-    """    
+    """
     def __init__(self, ivt_thres=None, smooth_level=None, shapefile_for_landfall=None,
                         verbose=True):
         """
         Initializes the Detector class with the given parameters.
 
         Args:
-            ivt_thres (int, optional): 
+            ivt_thres (int, optional):
                 IVT threshold to detect. Defaults to None.
-                
-            smooth_level (_type_, optional): 
+
+            smooth_level (_type_, optional):
                 Blur level applied to the image with CV. Defaults to None.
-                
-            shapefile_for_landfall (_type_, optional): 
+
+            shapefile_for_landfall (_type_, optional):
                 Path to shapefile to apply the intersection of atmospheric rivers
                 with the continent. Defaults to None.
-                
-            verbose (bool, optional): 
+
+            verbose (bool, optional):
                 Print some outputs for debugging and verification. Defaults to True.
         """
         self.ivt_thres = ivt_thres
@@ -442,14 +459,14 @@ class Detector():
         self.ivt_time = None
         # self.min_geo_cnt_area = 80000  # km2
         self.min_geo_cnt_area = 120E3  # km2
-        
+
     def run(self, ivt):
         """
-        Detects atmospheric river objects in a given 
+        Detects atmospheric river objects in a given
         IVT (Integrated Vapor Transport) timestep.
 
         Parameters:
-        ivt (DataFrame): A DataFrame representing one 
+        ivt (DataFrame): A DataFrame representing one
         timestep of gridded IVT data.
 
         Returns:
@@ -491,7 +508,7 @@ class Detector():
         # ar_landfall_angle = []
         ar_landfall_aspect = []
 
-        
+
         contours, ivtstats = self.get_all_objects(ivt,
                                                   self.verbose_status
                                                   )
@@ -554,7 +571,7 @@ class Detector():
                         # ellipse
                         ######
                         ellipse = cv2.fitEllipseDirect(cnt) #returns rotated rectangle
-                                                
+
                         ######
                         # At this point ellipses in pixel units can be valid and
                         # have negative values. Before converting to geographic
@@ -571,14 +588,14 @@ class Detector():
                             # then append None
                             ######
                             ar_ellipses_polygon.append(None)
-                        
+
                         aspect_ratio = ellipse[1][1]/ellipse[1][0]
                         ar_aspect.append(aspect_ratio)
                         ar_angle.append(ellipse[2])
                         self.print(f'Aspect ratio: {aspect_ratio}')
                         self.print(f'Angle: {ellipse[2]}\n')
-                        
-                        
+
+
                         check_list[i] = 1
 
                         ######
@@ -591,7 +608,7 @@ class Detector():
                         # it returns a MultiLineRing object of landfall area
                         ######
                         landfall = lring.intersection(self.target_shape)
-                        
+
                         ######
                         # it checks if this object made landfall
                         # (this is faster than using
@@ -617,13 +634,13 @@ class Detector():
 
                             # ar_landfall_angle.append(ellip_angle)
                             # ar_landfall_aspect.append(ellip_aspect)
-                            
+
                             ######
                             # clip ivt array with landfall2 polygon
                             ######
                             ivt_landfall_stats = landfall_stats(ivt, landfall2)
                             ar_landfall_stats.append(ivt_landfall_stats)
-                            
+
                             # self.landfall_angle = ellip_angle
                         else:
                             ar_landfall_polygon.append([])
@@ -674,7 +691,7 @@ class Detector():
         Returns:
         - Contours detected with CV2 (cv2 contour object)
         - IVT statistics for each contour (dict)
-        
+
         Prints:
         - IVT threshold and smoothing level.
         - Verbose debugging information if enabled.
@@ -684,7 +701,7 @@ class Detector():
         """
         print(f'IVT_thres: {self.ivt_thres} kg m-1 s-1\n')
         print(f'Smooth level: {self.smooth}\n')
-    
+
         ######
         # use True for debugging
         ######
@@ -698,15 +715,15 @@ class Detector():
         # ivt scaled to [0, 255]
         #######
         img_gray = (max_int * ivt.values/max_ivt).astype('uint8')
-        
+
         ######
-        # resize is needed 
+        # resize is needed
         ######
         # scale_size = 1
         # img_gray =  cv2.resize(img_gray,(cols*scale_size,rows*scale_size))
 
         ######
-        # ivt threshold scaled in the [0,255] range 
+        # ivt threshold scaled in the [0,255] range
         ######
         thres_scaled = int(np.ceil((max_int*self.ivt_thres/max_ivt)))
         verbose('Thres_scaled: {}'.format(thres_scaled))
@@ -719,7 +736,7 @@ class Detector():
             input_img = cv2.blur(img_gray,(self.smooth, self.smooth))
         else:
             input_img = img_gray
-        
+
         ######
         # This loop gets contours for a given (scaled) ivt threshold
         # (between 0 and 255). There are cases when the min ivt value
@@ -770,7 +787,7 @@ class Detector():
             if all(value==0 for value in M.values()) or len(cnt) < 5:
                 continue
             contours_filtered.append(cnt)
-        
+
         ######
         # after we have the final contours, get the
         # ivt statistics for each one of them
@@ -801,16 +818,16 @@ class Detector():
         return contours_filtered, ivtstats
 
 class Plotter():
-   
+
     def __init__(self, detected, tracking):
         self.ivt_time = detected.ivt_time
         self.ivt_thres = detected.ivt_thres
         self.smooth = detected.smooth
         self.out = detected.out
         self.objects = tracking
-     
+
     def drawDetected(self,output_png_dir='./'):
-        """ 
+        """
             Produce a plot with detected objects
         """
         fig = pplt.figure(figsize=(8,5))
@@ -822,18 +839,18 @@ class Plotter():
         title += f'Threshold: {thres} kg m-1 s-1, Smooth: {smooth}'
         ax.format(
             suptitle=title,
-            coast=True, 
+            coast=True,
             latlines=30, lonlines=30,
             lonlim=(-180, -60),
             latlim=(0, -80),
             labels=True
         )
 
-        cnts = self.out['contours']     
+        cnts = self.out['contours']
         cids = self.out['centroids']
         lnfs = self.out['landfall_polygon']
         elps = self.out['ar_ellipses_polygon']
-        
+
         # ellip_aspect = self.out['ellip_aspect']
         # ellip_angle = self.out['ellip_angle']
 
@@ -841,7 +858,7 @@ class Plotter():
         # print(ellip_aspect)
         # print(ellip_angle)
         # print([obj.id for obj in self.objects])
-        
+
         for cnt, cid, lnf, elp in zip(cnts, cids, lnfs ,elps):
             ax.add_patch(PolygonPatch(cnt, fc='none', ec='red', lw=2))
             if elp is not None:
@@ -866,11 +883,11 @@ class Plotter():
 
 def interpolator_to_geo(input_ds):
     """
-    Creates interpolation function to_geo that converts pixel 
+    Creates interpolation function to_geo that converts pixel
     coordinates to geographic coordinates.
 
     Parameters:
-    input_ds (xarray.Dataset): An xarray Dataset containing the longitude 
+    input_ds (xarray.Dataset): An xarray Dataset containing the longitude
     and latitude dimensions or variables.
 
     Returns:
