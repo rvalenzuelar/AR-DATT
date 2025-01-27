@@ -29,7 +29,7 @@ def run(dates, ivt_thres, smooth):
                         shapefile_for_landfall="./shp/Chile_continental_dissolved.shp",
                         verbose=verbose)
     tracker = ObjectTracker(verbose=verbose)
-    
+
     for time in dates:
 
         print(time.strftime('\n*** %Y-%m-%d %HUTC ***\n'))
@@ -46,7 +46,7 @@ def run(dates, ivt_thres, smooth):
 
                 """ track objects """
                 objects = tracker.update(detector, time)
-                
+
                 """ make plot """
                 plotter = Plotter(detector, objects)
                 plotter.drawDetected(output_png_dir=output_png_dir)
@@ -54,7 +54,7 @@ def run(dates, ivt_thres, smooth):
     return objects
 
 if __name__ == '__main__':
-   
+
     dates = pd.date_range('2023-06-22 00:00',
                           '2023-06-22 12:00',
                           freq='h'

@@ -488,7 +488,7 @@ class Detector():
         # function to interpolate from cv2 pixels
         # to geographic coordinates
         ######
-        cv2geo = interpolator_to_geo(ivt)
+        pixel2geo = pixel_to_geo(ivt)
 
         ######
         # Shapefile used to detect landfalling contours
@@ -523,7 +523,7 @@ class Detector():
             M = cv2.moments(cnt)  # moments
             cx = float(M['m10']/M['m00'])
             cy = float(M['m01']/M['m00'])
-            centroid_lon, centroid_lat = cv2geo(cx, cy)
+            centroid_lon, centroid_lat = pixel2geo(cx, cy)
 
             ######
             # using this to filter out contours over
@@ -547,7 +547,7 @@ class Detector():
                     # objects polygons
                     ######
                     # print(contour_pixels[:,0])
-                    contour_lons, contour_lats = cv2geo(contour_pixels[:,0], contour_pixels[:,1])
+                    contour_lons, contour_lats = pixel2geo(contour_pixels[:,0], contour_pixels[:,1])
                     geo_cnt = Polygon(zip(contour_lons, contour_lats))
                     geo_cnt_area = get_area_in_km2(geo_cnt)
 
@@ -579,7 +579,7 @@ class Detector():
                         ######
                         poly_elli = ellipse_param_to_poly(ellipse) #pixel vertices
                         if all(poly_elli[:,0]>=0) and all(poly_elli[:,1]>=0):
-                            elli_lons, elli_lats = cv2geo(poly_elli[:,0], poly_elli[:,1])
+                            elli_lons, elli_lats = pixel2geo(poly_elli[:,0], poly_elli[:,1])
                             poly_elip = Polygon(zip(elli_lons, elli_lats))
                             ar_ellipses_polygon.append(poly_elip)
                         else:
@@ -881,9 +881,9 @@ class Plotter():
         fig.savefig(output, dpi=150)
         pplt.close()
 
-def interpolator_to_geo(input_ds):
+def pixel_to_geo(input_ds):
     """
-    Creates interpolation function to_geo that converts pixel
+    Creates function to_geo that converts pixel
     coordinates to geographic coordinates.
 
     Parameters:
@@ -892,13 +892,13 @@ def interpolator_to_geo(input_ds):
 
     Returns:
     tuple: A tuple containing two interpolation functions:
-        - flon: Function to interpolate pixel x-coordinates to longitudes.
-        - flat: Function to interpolate pixel y-coordinates to latitudes.
+        - flon: Function to convert pixel x-coordinates to longitudes.
+        - flat: Function to convert pixel y-coordinates to latitudes.
 
     Notes:
     - The function checks if the input dataset has 'longitude' and 'latitude' dimensions.
       If not, it uses 'lon' and 'lat' variables instead.
-    - The interpolation functions are created using scipy's `interp1d` method.
+    - The convertion functions are created using scipy's `interp1d` method.
     """
     if 'longitude' in input_ds.dims:
         longitude_array = input_ds.longitude
@@ -912,8 +912,7 @@ def interpolator_to_geo(input_ds):
     ######
     lon_size = len(longitude_array)
     lat_size = len(latitude_array)
-    # xi = list(range(lon_size))
-    # yi = list(range(lat_size))
+
     xi = np.arange(lon_size).astype(float)
     yi = np.arange(lat_size).astype(float)
 
@@ -923,11 +922,8 @@ def interpolator_to_geo(input_ds):
     def to_geo(cx, cy):
         cx = np.array(cx).astype(float)
         cy = np.array(cy).astype(float)
-        print(cx)
-        print(lon_size)
         cx[cx>=lon_size] = np.nan
         cy[cy>=lat_size] = np.nan
-        print(cx)
         return flon(cx),flat(cy)
 
     return to_geo
