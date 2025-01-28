@@ -25,7 +25,7 @@ import rasterio.features
 from affine import Affine
 import proplot as pplt
 
-class NewTrackingObject():
+class TrackingObject():
     """
         Object to be tracked
     """
@@ -141,18 +141,52 @@ class ObjectCollection(list):
         ObjectCollection class extends list functionality
         to perform especific duties on AR object lists
 
-        Attributes exported come from the NewTrackingObject class.
+        Attributes exported come from the TrackingObject class.
     """
     def __init__(self):
         self.period_beginning = None
         self.period_ending = None
 
-    def export_to_csv(self, csv_name):
-        """
-            Export agreggated statistics per object
-            to a csv file.
-        """
-        print(f'Exporting objects to {csv_name}')
+    def export_objects_to_csv(self, txt_name):
+        #####
+        #    Export hourly statistics per object
+        #    to a csv file.
+        #####
+        print(f'Exporting hourly objects statistics to {txt_name}')
+
+        with open(txt_name, mode='w', encoding='UTF-8') as outfile:
+            # csv_writer = csv.writer(out_file, delimiter=',',
+            #                         quotechar='"',
+            #                         quoting=csv.QUOTE_MINIMAL)
+            for obj in self.__iter__():
+
+                fmt = '%Y%m%d%H'
+                timestamps = list(map(lambda x: x.strftime(fmt),obj.timestamps))
+                centroids = list(map(lambda x: (round(float(x[0]),2), round(float(x[1]),2)), obj.centroids))
+
+                outfile.write(f'ID: {obj.id}\n')
+                outfile.write(f'Timestamps: {timestamps}\n')
+                outfile.write(f'Centroids: {centroids}\n')
+                outfile.write(f'Active status: {obj.active}\n')
+                outfile.write(f'Max intensity: {obj.max_int}\n')
+                outfile.write(f'Min intensity: {obj.min_int}\n')
+                outfile.write(f'Avr intensity: {obj.avr_int}\n')
+                outfile.write(f'Med intensity: {obj.med_int}\n')
+                outfile.write(f'Max ldf intensity: {obj.max_ldf}\n')
+                outfile.write(f'Min ldf intensity: {obj.min_ldf}\n')
+                outfile.write(f'Avr ldf intensity: {obj.avr_ldf}\n')
+                outfile.write(f'Med ldf intensity: {obj.med_ldf}\n')
+                outfile.write(f'Angle: {obj.avr_angle}\n')
+                outfile.write(f'Aspect ratio: {obj.avr_aspect}\n')
+                outfile.write('\n')
+                
+
+    def export_statistics_to_csv(self, csv_name):
+        #####
+        #    Export agreggated statistics per object
+        #    to a csv file.
+        #####
+        print(f'Exporting along-time objects statistics to {csv_name}')
 
         with open(csv_name, mode='w', encoding='UTF-8') as out_file:
             csv_writer = csv.writer(out_file, delimiter=',',
@@ -163,8 +197,9 @@ class ObjectCollection(list):
             pend = self.period_ending
 
             header1 = ['Atmospheric River Detection and Tracking Tool']
-            header2 = [f'Period: {pbeg} to {pend}']
-            header3 = ['ID', 'n_steps','beg_time','end_time',
+            header2 = ['Along-time statistics per object']
+            header3 = [f'Period: {pbeg} to {pend}']
+            header4 = ['ID', 'n_steps','beg_time','end_time',
                       'avr_int','med_int','max_int','min_int',
                       'beg_lon', 'beg_lat','end_lon','end_lat',
                       'avr_angle','avr_aspect',
@@ -174,6 +209,7 @@ class ObjectCollection(list):
             csv_writer.writerow(header1)
             csv_writer.writerow(header2)
             csv_writer.writerow(header3)
+            csv_writer.writerow(header4)
 
             ######
             # iterate over each object
@@ -195,15 +231,15 @@ class ObjectCollection(list):
                 avr_angle = np.round(np.mean(obj.avr_angle), 1)
                 avr_aspect = np.round(np.mean(obj.avr_aspect), 1)
 
-                beg_lon = obj.centroids[0][0]
-                beg_lat = obj.centroids[0][1]
+                beg_lon = np.round(obj.centroids[0][0],2)
+                beg_lat = np.round(obj.centroids[0][1],2)
 
                 if len(obj.centroids) == 1:
                     end_lon = beg_lon
                     end_lat = beg_lat
                 else:
-                    end_lon = obj.centroids[-1][0]
-                    end_lat = obj.centroids[-1][1]
+                    end_lon = np.round(obj.centroids[-1][0],2)
+                    end_lat = np.round(obj.centroids[-1][1],2)
                 beg_time = obj.timestamps[0]
                 end_time = obj.timestamps[-1]
 
@@ -419,7 +455,7 @@ class ObjectTracker():
         None
 
         Notes:
-        - Initializes a new instance of NewTrackingObject.
+        - Initializes a new instance of TrackingObject.
         - Assigns a unique ID to the new object.
         - Adds the centroid, IVT statistics, timestamp, landfall statistics, and angles to the new object.
         - Appends the new object to the list of tracked objects.
@@ -427,7 +463,7 @@ class ObjectTracker():
         """
         self.print('--Tracking new object--')
 
-        obj = NewTrackingObject()
+        obj = TrackingObject()
 
         obj.id = self.nextObjectID
         self.print(f'new obID: {obj.id}')

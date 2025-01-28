@@ -71,4 +71,6 @@ if __name__ == '__main__':
     date_beg = dates[0].strftime(fmt)
     date_end = dates[-1].strftime(fmt)
     csv_out = f'run_ERA5_{date_beg}_{date_end}_thres_{ivt_thres}.csv'
-    objects.export_to_csv(csv_out)
+    objects.export_statistics_to_csv(csv_out)
+    csv_out = f'run_ERA5_{date_beg}_{date_end}_thres_{ivt_thres}_objects.csv'
+    objects.export_objects_to_csv(csv_out)
