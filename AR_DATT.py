@@ -191,6 +191,7 @@ class ObjectCollection(list):
                 max_int = np.round(np.mean(obj.max_int), 1)
                 min_int = np.round(np.mean(obj.min_int), 1)
 
+                print(obj.avr_angle)
                 avr_angle = np.round(np.mean(obj.avr_angle), 1)
                 avr_aspect = np.round(np.mean(obj.avr_aspect), 1)
 
@@ -288,12 +289,13 @@ class ObjectTracker():
         self.print('---------------------\n')
 
         inputCentroids = np.array(detector.out['centroids'])
+        ar_angles = np.array(detector.out['ar_angle'])
+        ar_aspects = np.array(detector.out['ar_aspect'])        
         ivtstats = detector.ivtstats
         landfallstats = detector.landfallstats
         # landfall_angle = detector.landfall_angle
         # landfall_aspect = detector.landfall_aspect
-        ar_angles = np.array(detector.out['ar_angle'])
-        ar_aspects = np.array(detector.out['ar_aspect'])
+
 
         if not self.objects and not inputCentroids.size:
             return self.objects
@@ -304,6 +306,7 @@ class ObjectTracker():
 
         if inputCentroids.size:
             self.print(f'Input centroid:\n{inputCentroids}')
+            self.print(f'Ellipse angles:\n{ar_angles}\n')
             self.update_existing_objects(time, inputCentroids, ivtstats, landfallstats, ar_angles, ar_aspects)
             if inputCentroids.size:
                 self.register_group(time, inputCentroids, ivtstats, landfallstats, ar_angles, ar_aspects)
@@ -327,9 +330,24 @@ class ObjectTracker():
             else:
                 idx, min_dist = self.find_closest_centroid(lastCentroid, inputCentroids)
                 if min_dist < self.tolerance:
+                    ######
+                    # update object
+                    ######
                     self.update_object(time, obID, idx, inputCentroids, ivtstats, landfallstats,  ar_angles, ar_aspects)
+
+                    #####
+                    # remove registered values from numpy arrays
+                    ####
                     inputCentroids = np.delete(inputCentroids, idx, axis=0)
+                    ar_angles = np.delete(ar_angles, idx, axis=0)
+                    ar_aspects = np.delete(ar_aspects, idx, axis=0)
+
+                    #####
+                    # remove registered values from list
+                    ####
                     del landfallstats[idx]
+                    del ivtstats[idx]
+
                 else:
                     self.objects[obID].disappeared += 1
 
@@ -338,18 +356,19 @@ class ObjectTracker():
 
     def find_closest_centroid(self, lastCentroid, inputCentroids):
         D = dist.cdist(np.array([lastCentroid]), inputCentroids) # cdist is Euclidian distance
-        self.print(f'D: {D}\n')
+        self.print(f'D: {D}')
         idx = D.argmin()
         return idx, D.flatten()[idx]
 
     def update_object(self, time, obID, idx, inputCentroids, ivtstats, landfallstats, ar_angles, ar_aspects):
+        self.print(f'Updating object ID: {obID} with index {idx}')
+        self.print(f'Adding angle: {ar_angles[idx]} to obj ID {obID}\n')
         self.objects[obID].add_centroid(inputCentroids[idx], obID)
         self.objects[obID].add_ivtstats(ivtstats[idx])
         self.objects[obID].add_timestamp(time)
         self.objects[obID].add_landfallstats(landfallstats[idx], obID)
         self.objects[obID].add_angle(ar_angles[idx])
         self.objects[obID].add_aspect_ratio(ar_aspects[idx])
-        # self.objects[obID].add_ar_angle(landfall_angle[idx])
 
     def deactivate_disappeared_objects(self):
         objectIDs = [o.id for o in self.objects if o.active]
@@ -382,6 +401,8 @@ class ObjectTracker():
         for centroid, stat, lfstat, angle, aspect in group:
             self.register(time, centroid, stat, lfstat, angle, aspect)
             self.print(f'Input centroid: {centroid}')
+            self.print(f'Input angle: {angle}')
+            self.print(f'Input aspect: {aspect}\n')
 
     def register(self, time, centroid, ivtstats, landfallstats, angle, aspect):
         """
@@ -508,7 +529,9 @@ class Detector():
         # ar_landfall_angle = []
         ar_landfall_aspect = []
 
-
+        ####
+        # Return all objects detected in the scene
+        ####
         contours, ivtstats = self.get_all_objects(ivt,
                                                   self.verbose_status
                                                   )
@@ -553,22 +576,25 @@ class Detector():
 
                     if geo_cnt_area > self.min_geo_cnt_area:
 
+                        ######
+                        # add area of contour in km2
+                        ######
                         ar_areas_km2.append(geo_cnt_area)
 
                         ######
-                        # add contour
+                        # add contour polygon in geographic coordinates
                         ######
                         ar_contours.append(geo_cnt)
 
                         ######
-                        # add centroid
+                        # add centroid of contour in geographic coordinates
                         #####
                         ar_centroids.append(np.array((centroid_lon, centroid_lat)))
                         self.print(f'Centroid pixel: ({cx}, {cy})')
                         self.print(f'Centroid geoid: ({centroid_lon}, {centroid_lat})')
 
                         ######
-                        # ellipse
+                        # compute contour ellipse
                         ######
                         ellipse = cv2.fitEllipseDirect(cnt) #returns rotated rectangle
 
@@ -581,6 +607,10 @@ class Detector():
                         if all(poly_elli[:,0]>=0) and all(poly_elli[:,1]>=0):
                             elli_lons, elli_lats = pixel2geo(poly_elli[:,0], poly_elli[:,1])
                             poly_elip = Polygon(zip(elli_lons, elli_lats))
+
+                            #####
+                            # Add ellipse polygon in geographic coordinates
+                            #####
                             ar_ellipses_polygon.append(poly_elip)
                         else:
                             ######
@@ -594,7 +624,6 @@ class Detector():
                         ar_angle.append(ellipse[2])
                         self.print(f'Aspect ratio: {aspect_ratio}')
                         self.print(f'Angle: {ellipse[2]}\n')
-
 
                         check_list[i] = 1
 
@@ -800,6 +829,10 @@ class Detector():
             max_ivt_cnt = np.max(ivt[np.nonzero(ivt)])
             min_ivt_cnt = np.min(ivt[np.nonzero(ivt)])
             med_ivt_cnt = np.median(ivt[np.nonzero(ivt)])
+
+            ####
+            # Statistics for each contour
+            ####
             ivtstats.append({'max_int': max_ivt_cnt,
                              'min_int': min_ivt_cnt,
                              'avr_int': avr_ivt_cnt,
@@ -819,12 +852,12 @@ class Detector():
 
 class Plotter():
 
-    def __init__(self, detected, tracking):
+    def __init__(self, detected, objects):
         self.ivt_time = detected.ivt_time
         self.ivt_thres = detected.ivt_thres
         self.smooth = detected.smooth
         self.out = detected.out
-        self.objects = tracking
+        self.objects = objects
 
     def drawDetected(self,output_png_dir='./'):
         """
@@ -846,35 +879,46 @@ class Plotter():
             labels=True
         )
 
-        cnts = self.out['contours']
-        cids = self.out['centroids']
+        #####
+        # These lists are not in the same order as objects list.
+        # NEED TO FIX THIS
+        ####
+        contours = self.out['contours']
+        centroids = self.out['centroids']
         lnfs = self.out['landfall_polygon']
-        elps = self.out['ar_ellipses_polygon']
-
-        # ellip_aspect = self.out['ellip_aspect']
-        # ellip_angle = self.out['ellip_angle']
+        ellipses = self.out['ar_ellipses_polygon']
+        ellip_aspects = self.out['ar_aspect']
+        ellip_angles = self.out['ar_angle']
 
         ## consider adding to verboseprint
         # print(ellip_aspect)
         # print(ellip_angle)
         # print([obj.id for obj in self.objects])
 
-        for cnt, cid, lnf, elp in zip(cnts, cids, lnfs ,elps):
+        type1 = shapely.geometry.multipolygon.MultiPolygon
+        type2 = shapely.geometry.polygon.Polygon
+
+        group = zip(contours, centroids, lnfs ,ellipses)
+        for cnt, cid, lnf, elp in group:
             ax.add_patch(PolygonPatch(cnt, fc='none', ec='red', lw=2))
             if elp is not None:
                 ax.add_patch(PolygonPatch(elp, fc='none', ec='blue', lw=1))
             ax.plot(cid[0], cid[1],'o', color='b')
-            type1 = shapely.geometry.multipolygon.MultiPolygon
-            type2 = shapely.geometry.polygon.Polygon
 
             if (isinstance(lnf,type1) and len(lnf.geoms) > 0) or isinstance(lnf,type2):
                 ax.add_patch(PolygonPatch(lnf, fc='blue', ec='none', alpha=0.5))
 
+        # for obj, angle, aspect in zip(self.objects, ellip_angles, ellip_aspects):
+        #     text = f"ID {obj.id}\nangle:{angle:.1f}\naspect:{aspect:.1f}"
+        #     lontxt,lattxt = obj.centroids[-1]
+        #     if obj.active:
+        #         ax.text(lontxt,lattxt,text,va='bottom')
+
         for obj in self.objects:
-            text = f"ID {obj.id}"
+            text = f"ID {obj.id}\nangle:{obj.avr_angle[-1]:.1f}\naspect:{obj.avr_aspect[-1]:.1f}"
             lontxt,lattxt = obj.centroids[-1]
             if obj.active:
-                ax.text(lontxt,lattxt,text)
+                ax.text(lontxt,lattxt,text,va='bottom')
 
         time = str(self.ivt_time.dt.strftime('%Y%m%d_%H%M_UTC').values)
         output = output_png_dir + f'ar_datt_objects_{time}_th{thres}.png'

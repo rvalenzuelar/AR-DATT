@@ -56,7 +56,7 @@ def run(dates, ivt_thres, smooth):
 if __name__ == '__main__':
 
     dates = pd.date_range('2023-06-22 00:00',
-                          '2023-06-22 12:00',
+                          '2023-06-22 05:00',
                           freq='h'
                         )
 
