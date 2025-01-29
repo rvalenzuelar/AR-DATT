@@ -687,6 +687,10 @@ class Detector():
                             # by using a smooth level in Detector
                             ######
                             try:
+                                ######
+                                # Intersects IVT contour with shapefile
+                                # polygon to get landfall area
+                                ######
                                 landfall2 = geo_cnt.intersection(self.target_shape)
                             except shapely.errors.TopologicalError:
                                 ######
@@ -701,7 +705,7 @@ class Detector():
                             # ar_landfall_aspect.append(ellip_aspect)
 
                             ######
-                            # clip ivt array with landfall2 polygon
+                            # Get statistics for entire landfall area
                             ######
                             ivt_landfall_stats = landfall_stats(ivt, landfall2)
                             ar_landfall_stats.append(ivt_landfall_stats)
@@ -1154,8 +1158,8 @@ def landfall_stats(array, polygon):
 
     Args:
         array (Xarray): IVT array
-        polygon (CV2 objecto): polygon with landfall area (intersection
-        of contour and south america shape)
+        polygon (OpenCV object): polygon with landfall area (intersection
+        of IVT contour and Chile shapefile)
 
     Returns:
         Dictionary with max, min, mean and median values
