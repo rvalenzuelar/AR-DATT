@@ -30,22 +30,24 @@ Both issues are in the following file (search the corresponding file in your sys
 /Users/raulvalenzuela/micromamba/envs/ardatt2/lib/python3.10/site-packages/descartes/patch.py
 ```
 * Fix 1:
+
 change line 63:
 ```python
-        concatenate([asarray(t.exterior)[:, :2]] +
-                    [asarray(r)[:, :2] for r in t.interiors])
+concatenate([asarray(t.exterior)[:, :2]] +
+                [asarray(r)[:, :2] for r in t.interiors])
 ```
 for (add .coords):
 ```python
-        concatenate([asarray(t.exterior.coords)[:, :2]] +
-                    [asarray(r.coords)[:, :2] for r in t.interiors])
+concatenate([asarray(t.exterior.coords)[:, :2]] +
+                [asarray(r.coords)[:, :2] for r in t.interiors])
 ```
 * Fix 2:
+
 change line 46:
 ```python
- polygon = [Polygon(p) for p in polygon]
+polygon = [Polygon(p) for p in polygon]
 ```
 for (add .geoms):
 ```python
- polygon = [Polygon(p) for p in polygon.geoms]
+polygon = [Polygon(p) for p in polygon.geoms]
 ```
