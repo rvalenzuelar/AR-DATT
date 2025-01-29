@@ -1,12 +1,24 @@
-Executed in order:
-====================
-micromamba install shapely descartes matplotlib scipy scikit-learn pyproj fiona rasterio cartopy xarray -c conda-forge
+AR-DATT
+=======
+
+AR-DATT is a Python code that helps to make detection and tracking of Atmospheric Rivers easy and manageable.
+
+
+Installation
+============
+
+Installation of AR-DATT needed packages can be achieved with micromamba package manager and pip:
+
+```bash
+micromamba create -n ardatt
+micromamba activate ardatt
+micromamba install python=3.10 xarray shapely descartes matplotlib=3.8.0 scipy scikit-learn pyproj fiona descartes rasterio cartopy -c conda-forge
 pip install opencv-python netcdf4
-pip install git+https://github.com/proplot-dev/proplot.git@refs/pull/459/head
+pip install git+https://github.com/cvanelteren/proplot.git@v0.9.91
+```
 
-
-Error in shapely/descartes (19/nov/2024)
-===========================
+Bug fixes in shapely/descartes (19/nov/2024)
+============================================
 
 There are two error messages associated with shapely and descartes versions. Up today, the only solution is
 applying a fix in the source code based on these comments:
