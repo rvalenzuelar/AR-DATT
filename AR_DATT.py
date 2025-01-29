@@ -25,7 +25,7 @@ import rasterio.features
 from affine import Affine
 import proplot as pplt
 
-class TrackingObject():
+class ContourObject():
     """
         Object to be tracked
     """
@@ -141,7 +141,7 @@ class ObjectCollection(list):
         ObjectCollection class extends list functionality
         to perform especific duties on AR object lists
 
-        Attributes exported come from the TrackingObject class.
+        Attributes exported come from the ContourObject class.
     """
     def __init__(self):
         self.period_beginning = None
@@ -455,7 +455,7 @@ class ObjectTracker():
         None
 
         Notes:
-        - Initializes a new instance of TrackingObject.
+        - Initializes a new instance of ContourObject.
         - Assigns a unique ID to the new object.
         - Adds the centroid, IVT statistics, timestamp, landfall statistics, and angles to the new object.
         - Appends the new object to the list of tracked objects.
@@ -463,7 +463,7 @@ class ObjectTracker():
         """
         self.print('--Tracking new object--')
 
-        obj = TrackingObject()
+        obj = ContourObject()
 
         obj.id = self.nextObjectID
         self.print(f'new obID: {obj.id}')
@@ -568,7 +568,7 @@ class Detector():
         ####
         # Return all objects detected in the scene
         ####
-        contours, ivtstats = self.get_all_objects(ivt,
+        contours, ivtstats = self.get_all_objects_in_timestep(ivt,
                                                   self.verbose_status
                                                   )
         check_list = np.zeros(len(contours))
@@ -746,7 +746,7 @@ class Detector():
         self.ivtstats = valid_ivtstats
         self.landfallstats = valid_landfallstats
 
-    def get_all_objects(self,ivt,verbose_status=False):
+    def get_all_objects_in_timestep(self,ivt,verbose_status=False):
         """
         Processes the given IVT (Integrated Vapor Transport) data to extract and analyze objects.
 
