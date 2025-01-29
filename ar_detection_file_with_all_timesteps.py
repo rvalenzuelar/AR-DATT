@@ -40,14 +40,19 @@ def run(dates, ivt_thres, smooth):
         for ivt in ivt_3D:
 
             if ivt.time == time:
-
-                """ detect objects """
+                #####
+                # detect objects
+                #####
                 detector.run(ivt)
 
-                """ track objects """
+                #####
+                # track objects
+                #####
                 objects = tracker.update(detector, time)
 
-                """ make plot """
+                #####
+                # make plot
+                #####
                 plotter = Plotter(detector, objects)
                 plotter.drawDetected(output_png_dir=output_png_dir)
 
@@ -70,7 +75,10 @@ if __name__ == '__main__':
     fmt = '%Y%m%d%H'
     date_beg = dates[0].strftime(fmt)
     date_end = dates[-1].strftime(fmt)
-    csv_out = f'run_ERA5_{date_beg}_{date_end}_thres_{ivt_thres}.csv'
-    objects.export_statistics_to_csv(csv_out)
-    csv_out = f'run_ERA5_{date_beg}_{date_end}_thres_{ivt_thres}_objects.csv'
-    objects.export_objects_to_csv(csv_out)
+    
+    file_out = f'run_ERA5_{date_beg}_{date_end}_thres_{ivt_thres}.csv'
+    objects.export_statistics_to_csv(file_out)
+    file_out = f'run_ERA5_{date_beg}_{date_end}_thres_{ivt_thres}_objects.csv'
+    objects.export_objects_to_csv(file_out)
+    file_out = f'run_ERA5_{date_beg}_{date_end}_thres_{ivt_thres}_objects.pickle'
+    objects.export_objects_to_pickle(file_out)

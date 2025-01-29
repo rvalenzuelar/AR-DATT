@@ -24,6 +24,7 @@ from descartes import PolygonPatch
 import rasterio.features
 from affine import Affine
 import proplot as pplt
+import pickle
 
 class ContourObject():
     """
@@ -147,6 +148,14 @@ class ObjectCollection(list):
         self.period_beginning = None
         self.period_ending = None
 
+    def export_objects_to_pickle(self, pkl_name):
+        #####
+        #    Export objects to a pickle file
+        #####
+        print(f'Exporting objects to {pkl_name}')
+        with open(pkl_name, 'wb') as f:
+            pickle.dump(self, f)
+
     def export_objects_to_csv(self, txt_name):
         #####
         #    Export hourly statistics per object
@@ -179,7 +188,7 @@ class ObjectCollection(list):
                 outfile.write(f'Angle: {obj.avr_angle}\n')
                 outfile.write(f'Aspect ratio: {obj.avr_aspect}\n')
                 outfile.write('\n')
-                
+
 
     def export_statistics_to_csv(self, csv_name):
         #####
