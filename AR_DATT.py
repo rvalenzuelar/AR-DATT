@@ -35,7 +35,7 @@ class ContourObject():
         self.timestamps = [] # time steps while object is active
         self.centroids = [] # observed along time
         self.disappeared = 0 # check for consecutive frames
-        self.active = True # dead of alive
+        self.active = True # dead or alive
 
         ######
         # statistics within the landfall area
@@ -336,9 +336,6 @@ class ObjectTracker():
         landfallstats = detector.landfallstats
         landfall_latitudes = detector.out['landfall_latitudes']
 
-        # landfall_angle = detector.landfall_angle
-        # landfall_aspect = detector.landfall_aspect
-
         group = (inputCentroids, ivtstats, landfallstats,
                     ellipses_angles, ellipses_aspects,
                     landfall_latitudes
@@ -421,7 +418,7 @@ class ObjectTracker():
         self.objects[obID]._add_angle(ellipses_angles[idx])
         self.objects[obID]._add_aspect_ratio(ellipses_aspects[idx])
         self.objects[obID]._add_landfall_latitudes(landfall_latitudes[idx])
-                
+
 
     def deactivate_disappeared_objects(self):
         objectIDs = [o.id for o in self.objects if o.active]
