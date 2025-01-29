@@ -60,7 +60,7 @@ def run(dates, ivt_thres, smooth):
 
 if __name__ == '__main__':
 
-    dates = pd.date_range('2023-06-21 08:00',
+    dates = pd.date_range('2023-06-22 00:00',
                           '2023-06-22 05:00',
                           freq='h'
                         )
@@ -75,10 +75,10 @@ if __name__ == '__main__':
     fmt = '%Y%m%d%H'
     date_beg = dates[0].strftime(fmt)
     date_end = dates[-1].strftime(fmt)
-    
+
     file_out = f'run_ERA5_{date_beg}_{date_end}_thres_{ivt_thres}.csv'
     objects.export_statistics_to_csv(file_out)
     file_out = f'run_ERA5_{date_beg}_{date_end}_thres_{ivt_thres}_objects.csv'
     objects.export_objects_to_csv(file_out)
-    file_out = f'run_ERA5_{date_beg}_{date_end}_thres_{ivt_thres}_objects.pickle'
-    objects.export_objects_to_pickle(file_out)
+    # file_out = f'run_ERA5_{date_beg}_{date_end}_thres_{ivt_thres}_objects.pickle'
+    # objects.export_objects_to_pickle(file_out)

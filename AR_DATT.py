@@ -44,11 +44,8 @@ class ContourObject():
         self.min_ldf = []
         self.avr_ldf = []
         self.med_ldf = []
-        # self.landfall_lat = None
-        # self.landfall_lon = None
-        # self.landfall_ivt = None
-        # self.landfall_time = None
-        self.landfall_angle = []
+        self.landfall_latitudes = []
+
 
         ######
         # statistics of the object along time
@@ -61,7 +58,7 @@ class ContourObject():
         self.avr_angle = []
 
 
-    def add_centroid(self, centroid, obID):
+    def _add_centroid(self, centroid, obID):
         """
             Centroids of IVT contours per time step
         """
@@ -69,7 +66,7 @@ class ContourObject():
         # print(txt)
         self.centroids.append(centroid)
 
-    def add_angle(self, angle):
+    def _add_angle(self, angle):
         """
         Adds a given angle to the list of angles.
         Parameters:
@@ -79,7 +76,7 @@ class ContourObject():
         """
         self.avr_angle.append(float(angle))
 
-    def add_aspect_ratio(self, aspect_ratio):
+    def _add_aspect_ratio(self, aspect_ratio):
         """
         Adds a given aspect ratio to the list of aspect ratios.
         Parameters:
@@ -89,7 +86,7 @@ class ContourObject():
         """
         self.avr_aspect.append(float(aspect_ratio))
 
-    def add_ivtstats(self, ivtstats):
+    def _add_ivtstats(self, ivtstats):
         """
             Statistics for the IVT contour per time step
         """
@@ -98,7 +95,7 @@ class ContourObject():
         self.avr_int.append(float(ivtstats['avr_int']))
         self.med_int.append(float(ivtstats['med_int']))
 
-    def add_landfallstats(self, landfallstats, obID):
+    def _add_landfallstats(self, landfallstats, obID):
         """
             Statistics for the landfall IVT area per time step
         """
@@ -114,28 +111,31 @@ class ContourObject():
             self.avr_ldf.append(np.nan)
             self.med_ldf.append(np.nan)
 
-    def add_timestamp(self, timestamp):
+    def _add_timestamp(self, timestamp):
         self.timestamps.append(timestamp)
 
-    def add_landfall_angle(self, landfall_angle):
-        # self.landfall_angle.append(landfall_angle)
-        pass
+    def _add_landfall_latitudes(self, landfall_latitudes):
+        self.landfall_latitudes.append(landfall_latitudes)
 
     def print(self):
+
+        fun = lambda x: round(x,2)
+        centroids = list(map(lambda x: (round(float(x[0]),2), round(float(x[1]),2)), self.centroids))
+
         print(f'ID: {self.id}')
         print(f'Timestamps: {self.timestamps}')
-        print(f'Centroids: {self.centroids}')
-        print(f'Active status: {self.active}')
-        print(f'Max intensity: {self.max_int}')
-        print(f'Min intensity: {self.min_int}')
-        print(f'Avr intensity: {self.avr_int}')
-        print(f'Med intensity: {self.med_int}')
-        print(f'Max ldf intensity: {self.max_ldf}')
-        print(f'Min ldf intensity: {self.min_ldf}')
-        print(f'Avr ldf intensity: {self.avr_ldf}')
-        print(f'Med ldf intensity: {self.med_ldf}')
-        print(f'Angle: {self.avr_angle}')
-        print(f'Aspect ratio: {self.avr_aspect}')
+        print(f'Centroids: {centroids}')
+        print(f'Max intensity: {list(map(fun,self.max_int))}')
+        print(f'Min intensity: {list(map(fun,self.min_int))}')
+        print(f'Avr intensity: {list(map(fun,self.avr_int))}')
+        print(f'Med intensity: {list(map(fun,self.med_int))}')
+        print(f'Max ldf intensity: {list(map(fun,self.max_ldf))}')
+        print(f'Min ldf intensity: {list(map(fun,self.min_ldf))}')
+        print(f'Avr ldf intensity: {list(map(fun,self.avr_ldf))}')
+        print(f'Med ldf intensity: {list(map(fun,self.med_ldf))}')
+        print(f'Landfall latitudes: {self.landfall_latitudes}')
+        print(f'Angle: {list(map(fun,self.avr_angle))}')
+        print(f'Aspect ratio: {list(map(fun,self.avr_aspect))}')
 
 class ObjectCollection(list):
     """
@@ -164,29 +164,26 @@ class ObjectCollection(list):
         print(f'Exporting hourly objects statistics to {txt_name}')
 
         with open(txt_name, mode='w', encoding='UTF-8') as outfile:
-            # csv_writer = csv.writer(out_file, delimiter=',',
-            #                         quotechar='"',
-            #                         quoting=csv.QUOTE_MINIMAL)
             for obj in self.__iter__():
-
                 fmt = '%Y%m%d%H'
                 timestamps = list(map(lambda x: x.strftime(fmt),obj.timestamps))
                 centroids = list(map(lambda x: (round(float(x[0]),2), round(float(x[1]),2)), obj.centroids))
+                fun = lambda x: round(x,2)
 
                 outfile.write(f'ID: {obj.id}\n')
                 outfile.write(f'Timestamps: {timestamps}\n')
                 outfile.write(f'Centroids: {centroids}\n')
-                outfile.write(f'Active status: {obj.active}\n')
-                outfile.write(f'Max intensity: {obj.max_int}\n')
-                outfile.write(f'Min intensity: {obj.min_int}\n')
-                outfile.write(f'Avr intensity: {obj.avr_int}\n')
-                outfile.write(f'Med intensity: {obj.med_int}\n')
-                outfile.write(f'Max ldf intensity: {obj.max_ldf}\n')
-                outfile.write(f'Min ldf intensity: {obj.min_ldf}\n')
-                outfile.write(f'Avr ldf intensity: {obj.avr_ldf}\n')
-                outfile.write(f'Med ldf intensity: {obj.med_ldf}\n')
-                outfile.write(f'Angle: {obj.avr_angle}\n')
-                outfile.write(f'Aspect ratio: {obj.avr_aspect}\n')
+                outfile.write(f'Max intensity: {list(map(fun,obj.max_int))}\n')
+                outfile.write(f'Min intensity: {list(map(fun,obj.min_int))}\n')
+                outfile.write(f'Avr intensity: {list(map(fun,obj.avr_int))}\n')
+                outfile.write(f'Med intensity: {list(map(fun,obj.med_int))}\n')
+                outfile.write(f'Max ldf intensity: {list(map(fun,obj.max_ldf))}\n')
+                outfile.write(f'Min ldf intensity: {list(map(fun,obj.min_ldf))}\n')
+                outfile.write(f'Avr ldf intensity: {list(map(fun,obj.avr_ldf))}\n')
+                outfile.write(f'Med ldf intensity: {list(map(fun,obj.med_ldf))}\n')
+                outfile.write(f'Landfall latitudes: {obj.landfall_latitudes}\n')
+                outfile.write(f'Angle: {list(map(fun,obj.avr_angle))}\n')
+                outfile.write(f'Aspect ratio: {list(map(fun,obj.avr_aspect))}\n')
                 outfile.write('\n')
 
 
@@ -236,7 +233,6 @@ class ObjectCollection(list):
                 max_int = np.round(np.mean(obj.max_int), 1)
                 min_int = np.round(np.mean(obj.min_int), 1)
 
-                print(obj.avr_angle)
                 avr_angle = np.round(np.mean(obj.avr_angle), 1)
                 avr_aspect = np.round(np.mean(obj.avr_aspect), 1)
 
@@ -334,36 +330,43 @@ class ObjectTracker():
         self.print('---------------------\n')
 
         inputCentroids = np.array(detector.out['centroids'])
-        ar_angles = np.array(detector.out['ar_angle'])
-        ar_aspects = np.array(detector.out['ar_aspect'])        
+        ellipses_angles = np.array(detector.out['ellipses_angles'])
+        ellipses_aspects = np.array(detector.out['ellipses_aspects'])
         ivtstats = detector.ivtstats
         landfallstats = detector.landfallstats
+        landfall_latitudes = detector.out['landfall_latitudes']
+
         # landfall_angle = detector.landfall_angle
         # landfall_aspect = detector.landfall_aspect
 
+        group = (inputCentroids, ivtstats, landfallstats,
+                    ellipses_angles, ellipses_aspects,
+                    landfall_latitudes
+                    )
 
         if not self.objects and not inputCentroids.size:
             return self.objects
 
         if not self.objects and inputCentroids.size:
-            self.register_group(time, inputCentroids, ivtstats, landfallstats, ar_angles, ar_aspects)
+            self.register_group(time, *group)
             return self.objects
 
         if inputCentroids.size:
             self.print(f'Input centroid:\n{inputCentroids}')
-            self.print(f'Ellipse angles:\n{ar_angles}\n')
-            self.update_existing_objects(time, inputCentroids, ivtstats, landfallstats, ar_angles, ar_aspects)
+            self.print(f'Ellipse angles:\n{ellipses_angles}\n')
+            self.update_existing_objects(time, *group)
             if inputCentroids.size:
-                self.register_group(time, inputCentroids, ivtstats, landfallstats, ar_angles, ar_aspects)
+                self.register_group(time, *group)
         else:
             self.deactivate_disappeared_objects()
 
         return self.objects
 
-    def update_existing_objects(self, time, inputCentroids, ivtstats, landfallstats, ar_angles, ar_aspects):
+    def update_existing_objects(self, time, *args):
         """
             Updates the tracking of existing objects based on the detected centroids.
         """
+        inputCentroids, ivtstats, landfallstats, ellipses_angles, ellipses_aspects, landfall_latitudes = args
         objectIDs = [o.id for o in self.objects if o.active]
         for obID in objectIDs:
             self.print(f'obID: {obID}')
@@ -378,20 +381,23 @@ class ObjectTracker():
                     ######
                     # update object
                     ######
-                    self.update_object(time, obID, idx, inputCentroids, ivtstats, landfallstats,  ar_angles, ar_aspects)
+                    self.update_object(time, obID, idx, inputCentroids, ivtstats,
+                                       landfallstats,  ellipses_angles, ellipses_aspects,
+                                       landfall_latitudes)
 
                     #####
                     # remove registered values from numpy arrays
                     ####
                     inputCentroids = np.delete(inputCentroids, idx, axis=0)
-                    ar_angles = np.delete(ar_angles, idx, axis=0)
-                    ar_aspects = np.delete(ar_aspects, idx, axis=0)
+                    ellipses_angles = np.delete(ellipses_angles, idx, axis=0)
+                    ellipses_aspects = np.delete(ellipses_aspects, idx, axis=0)
 
                     #####
                     # remove registered values from list
                     ####
                     del landfallstats[idx]
                     del ivtstats[idx]
+                    del landfall_latitudes[idx]
 
                 else:
                     self.objects[obID].disappeared += 1
@@ -405,15 +411,17 @@ class ObjectTracker():
         idx = D.argmin()
         return idx, D.flatten()[idx]
 
-    def update_object(self, time, obID, idx, inputCentroids, ivtstats, landfallstats, ar_angles, ar_aspects):
+    def update_object(self, time, obID, idx, inputCentroids, ivtstats, landfallstats, ellipses_angles, ellipses_aspects, landfall_latitudes):
         self.print(f'Updating object ID: {obID} with index {idx}')
-        self.print(f'Adding angle: {ar_angles[idx]} to obj ID {obID}\n')
-        self.objects[obID].add_centroid(inputCentroids[idx], obID)
-        self.objects[obID].add_ivtstats(ivtstats[idx])
-        self.objects[obID].add_timestamp(time)
-        self.objects[obID].add_landfallstats(landfallstats[idx], obID)
-        self.objects[obID].add_angle(ar_angles[idx])
-        self.objects[obID].add_aspect_ratio(ar_aspects[idx])
+        self.print(f'Adding angle: {ellipses_angles[idx]} to obj ID {obID}\n')
+        self.objects[obID]._add_centroid(inputCentroids[idx], obID)
+        self.objects[obID]._add_ivtstats(ivtstats[idx])
+        self.objects[obID]._add_timestamp(time)
+        self.objects[obID]._add_landfallstats(landfallstats[idx], obID)
+        self.objects[obID]._add_angle(ellipses_angles[idx])
+        self.objects[obID]._add_aspect_ratio(ellipses_aspects[idx])
+        self.objects[obID]._add_landfall_latitudes(landfall_latitudes[idx])
+                
 
     def deactivate_disappeared_objects(self):
         objectIDs = [o.id for o in self.objects if o.active]
@@ -422,7 +430,7 @@ class ObjectTracker():
             if self.objects[obID].disappeared > self.maxDisappeared:
                 self.objects[obID].active = False
 
-    def register_group(self, time, inputCentroids, ivtstats, landfallstats, ar_angles, ar_aspects):
+    def register_group(self, time, *args):
         """
         Registers a group of new tracking objects with the given parameters.
 
@@ -442,14 +450,15 @@ class ObjectTracker():
         - Registers each new object using the `register` method.
         - Prints the input centroid for each registered object if verbose mode is enabled.
         """
-        group = zip(inputCentroids, ivtstats, landfallstats, ar_angles, ar_aspects)
-        for centroid, stat, lfstat, angle, aspect in group:
-            self.register(time, centroid, stat, lfstat, angle, aspect)
+        # group = zip(inputCentroids, ivtstats, landfallstats, ellipses_angles, ellipses_aspects)
+        # for centroid, stat, lfstat, angle, aspect in group:
+        for centroid, stat, lfstat, angle, aspect, lf_lats in zip(*args):
+            self.register(time, centroid, stat, lfstat, angle, aspect, lf_lats)
             self.print(f'Input centroid: {centroid}')
             self.print(f'Input angle: {angle}')
             self.print(f'Input aspect: {aspect}\n')
 
-    def register(self, time, centroid, ivtstats, landfallstats, angle, aspect):
+    def register(self, time, centroid, ivtstats, landfallstats, angle, aspect, lf_lats):
         """
         Registers a new object with the given parameters.
 
@@ -477,12 +486,13 @@ class ObjectTracker():
         obj.id = self.nextObjectID
         self.print(f'new obID: {obj.id}')
 
-        obj.add_centroid(centroid, obj.id)
-        obj.add_ivtstats(ivtstats)
-        obj.add_timestamp(time)
-        obj.add_landfallstats(landfallstats, obj.id)
-        obj.add_angle(angle)
-        obj.add_aspect_ratio(aspect)
+        obj._add_centroid(centroid, obj.id)
+        obj._add_ivtstats(ivtstats)
+        obj._add_timestamp(time)
+        obj._add_landfallstats(landfallstats, obj.id)
+        obj._add_angle(angle)
+        obj._add_aspect_ratio(aspect)
+        obj._add_landfall_latitudes(lf_lats)
 
         self.objects.append(obj)
         self.nextObjectID += 1
@@ -565,14 +575,13 @@ class Detector():
 
         ar_contours = []
         ar_areas_km2 = []
-        ar_centroids = []
-        ar_angle = []
-        ar_aspect = []
-        ar_ellipses_polygon = []
-        ar_landfall_polygon = []
-        ar_landfall_stats = []
-        # ar_landfall_angle = []
-        ar_landfall_aspect = []
+        centroids = []
+        ellipses_angles = []
+        ellipses_aspects = []
+        ellipses_polygon = []
+        landfall_polygon = []
+        landfall_statistics = []
+        landfall_latitudes = []
 
         ####
         # Return all objects detected in the scene
@@ -634,7 +643,7 @@ class Detector():
                         ######
                         # add centroid of contour in geographic coordinates
                         #####
-                        ar_centroids.append(np.array((centroid_lon, centroid_lat)))
+                        centroids.append(np.array((centroid_lon, centroid_lat)))
                         self.print(f'Centroid pixel: ({cx}, {cy})')
                         self.print(f'Centroid geoid: ({centroid_lon}, {centroid_lat})')
 
@@ -656,17 +665,17 @@ class Detector():
                             #####
                             # Add ellipse polygon in geographic coordinates
                             #####
-                            ar_ellipses_polygon.append(poly_elip)
+                            ellipses_polygon.append(poly_elip)
                         else:
                             ######
                             # if ellipse lays outside the domain
                             # then append None
                             ######
-                            ar_ellipses_polygon.append(None)
+                            ellipses_polygon.append(None)
 
                         aspect_ratio = ellipse[1][1]/ellipse[1][0]
-                        ar_aspect.append(aspect_ratio)
-                        ar_angle.append(ellipse[2])
+                        ellipses_aspects.append(aspect_ratio)
+                        ellipses_angles.append(ellipse[2])
                         self.print(f'Aspect ratio: {aspect_ratio}')
                         self.print(f'Angle: {ellipse[2]}\n')
 
@@ -678,7 +687,7 @@ class Detector():
                         lring = LinearRing(list(geo_cnt.exterior.coords))
 
                         ######
-                        # intersects contour polygon with shapefile of SouthAmerica,
+                        # intersects contour polygon with input shapefile (continental Chile),
                         # it returns a MultiLineRing object of landfall area
                         ######
                         landfall = lring.intersection(self.target_shape)
@@ -708,42 +717,46 @@ class Detector():
                                 geo_cnt2 = geo_cnt.buffer(0)
                                 landfall2 = geo_cnt2.intersection(self.target_shape)
 
-                            ar_landfall_polygon.append(landfall2)
+                            # Extract landfall max/min latitude coordinates
+                            latitudes = []
+                            for polygon in landfall2.geoms:
+                                for coord in polygon.exterior.coords:
+                                    latitudes.append(coord[1])  # Latitude is the second value in the tuple
+                            min_latitude = round(min(latitudes),2)
+                            max_latitude = round(max(latitudes),2)
+                            landfall_latitudes.append((min_latitude, max_latitude))
+                            print(f"Landfall Minimum Latitude: {min_latitude}")
+                            print(f"Landfall Maximum Latitude: {max_latitude}\n")
 
-                            # ar_landfall_angle.append(ellip_angle)
-                            # ar_landfall_aspect.append(ellip_aspect)
+                            landfall_polygon.append(landfall2)
 
                             ######
                             # Get statistics for entire landfall area
                             ######
                             ivt_landfall_stats = landfall_stats(ivt, landfall2)
-                            ar_landfall_stats.append(ivt_landfall_stats)
+                            landfall_statistics.append(ivt_landfall_stats)
 
-                            # self.landfall_angle = ellip_angle
                         else:
-                            ar_landfall_polygon.append([])
-                            ar_landfall_stats.append([])
-                            # self.landfall_angle = []
-                            # ar_landfall_angle.append([])
-                            # ar_landfall_aspect.append([])
+                            landfall_polygon.append([])
+                            landfall_statistics.append([])
+                            landfall_latitudes.append(())
                     else:
-                        ar_landfall_stats.append([])
+                        landfall_statistics.append([])
                         self.print('Contour area too small\n')
                 else:
-                    ar_landfall_stats.append([])
+                    landfall_statistics.append([])
                     self.print('Contour outside domain\n')
             else:
-                ar_landfall_stats.append([])
+                landfall_statistics.append([])
                 self.print('Centroid is not over Pacific\n')
 
         outdict = {"contours": ar_contours,
-                    "centroids": ar_centroids,
-                    "ar_angle": ar_angle,
-                    "ar_aspect": ar_aspect,
-                    "landfall_polygon": ar_landfall_polygon,
-                    "ar_ellipses_polygon": ar_ellipses_polygon,
-                    # "ar_landfall_angle": ar_landfall_angle,
-                    "ar_landfall_aspect": ar_landfall_aspect,
+                    "centroids": centroids,
+                    "ellipses_angles": ellipses_angles,
+                    "ellipses_aspects": ellipses_aspects,
+                    "landfall_polygon": landfall_polygon,
+                    "ellipses_polygon": ellipses_polygon,
+                    "landfall_latitudes": landfall_latitudes, # <- TODO: MAKE THIS TO REGISTER TO OBJECTS
                    }
         self.out = outdict
 
@@ -752,9 +765,7 @@ class Detector():
         # only
         ######
         valid_ivtstats = list(compress(ivtstats, check_list))
-        valid_landfallstats = list(compress(ar_landfall_stats, check_list))
-        # valid_landfall_angle = list(compress(ar_landfall_angle, check_list))
-        # valid_landfall_aspect = list(compress(ar_landfall_aspect, check_list))
+        valid_landfallstats = list(compress(landfall_statistics, check_list))
 
         self.ivtstats = valid_ivtstats
         self.landfallstats = valid_landfallstats
@@ -935,9 +946,9 @@ class Plotter():
         contours = self.out['contours']
         centroids = self.out['centroids']
         lnfs = self.out['landfall_polygon']
-        ellipses = self.out['ar_ellipses_polygon']
-        ellip_aspects = self.out['ar_aspect']
-        ellip_angles = self.out['ar_angle']
+        ellipses = self.out['ellipses_polygon']
+        ellip_aspects = self.out['ellipses_aspects']
+        ellip_angles = self.out['ellipses_angles']
 
         ## consider adding to verboseprint
         # print(ellip_aspect)
