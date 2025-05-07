@@ -3,6 +3,7 @@ AR-DATT
 
 AR-DATT is a Python code that helps to make detection and tracking of Atmospheric Rivers easy and manageable.
 
+![til](./animation/movie.gif)
 
 Installation
 ============
