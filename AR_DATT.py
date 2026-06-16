@@ -12,7 +12,7 @@ import csv
 import cv2
 import numpy as np
 import shapely
-from shapely.geometry import mapping, Polygon, shape
+from shapely.geometry import mapping, Polygon, MultiPolygon, shape
 from shapely.geometry.polygon import LinearRing
 from shapely.ops import transform
 from scipy.spatial import distance as dist
@@ -23,7 +23,7 @@ import fiona.crs
 from descartes import PolygonPatch
 import rasterio.features
 from affine import Affine
-import proplot as pplt
+import ultraplot as pplt
 import pickle
 
 class ContourObject():
@@ -620,8 +620,11 @@ class Detector():
                     ######
                     # objects polygons
                     ######
-                    # print(contour_pixels[:,0])
                     contour_lons, contour_lats = pixel2geo(contour_pixels[:,0], contour_pixels[:,1])
+
+                    ######
+                    # creates shapely Polygon object
+                    ######
                     geo_cnt = Polygon(zip(contour_lons, contour_lats))
                     geo_cnt_area = get_area_in_km2(geo_cnt)
 
@@ -684,17 +687,20 @@ class Detector():
                         lring = LinearRing(list(geo_cnt.exterior.coords))
 
                         ######
-                        # intersects contour polygon with input shapefile (continental Chile),
-                        # it returns a MultiLineRing object of landfall area
+                        # intersects contour polygon with input shapefile (land to be intersected by Atmospheric River),
+                        # it returns a MultiLineString object of landfall area
                         ######
                         landfall = lring.intersection(self.target_shape)
-
+                        print("===== landfall =====")
+                        print(landfall.geom_type)
+                        print("======================")
                         ######
                         # it checks if this object made landfall
                         # (this is faster than using
                         # x.interesects(y) method)
                         ######
-                        if not np.isnan(landfall.bounds).all():
+                        if (not np.isnan(landfall.bounds).all()) and \
+                            (landfall.geom_type == 'MultiLineString'):
                             print('AR landfall found!!\n')
 
                             ######
@@ -703,17 +709,29 @@ class Detector():
                             ######
                             try:
                                 ######
-                                # Intersects IVT contour with shapefile
+                                # Intersects IVT contour (geo_cnt) with shapefile
                                 # polygon to get landfall area
                                 ######
                                 landfall2 = geo_cnt.intersection(self.target_shape)
+                                self_intersection = False
                             except shapely.errors.TopologicalError:
                                 ######
                                 # if there is a self-intersection issue
                                 ######
                                 geo_cnt2 = geo_cnt.buffer(0)
                                 landfall2 = geo_cnt2.intersection(self.target_shape)
+                                self_intersection = True
 
+                            print("===== landfall2 =====")
+                            print('geo_cnt type', geo_cnt.geom_type)
+                            print('shapefile type', self.target_shape.geom_type)
+                            print('landfall type', landfall2.geom_type)
+                            print('Self_intersection: ',self_intersection)
+                            print("======================")
+
+                            if landfall2.geom_type == 'Polygon':
+                                landfall2 = MultiPolygon([landfall2])
+                            
                             # Extract landfall max/min latitude coordinates
                             latitudes = []
                             for polygon in landfall2.geoms:
@@ -909,12 +927,14 @@ class Detector():
 
 class Plotter():
 
-    def __init__(self, detected, objects):
+    def __init__(self, detected, objects, lonlims, latlims):
         self.ivt_time = detected.ivt_time
         self.ivt_thres = detected.ivt_thres
         self.smooth = detected.smooth
         self.out = detected.out
         self.objects = objects
+        self.lonlims = lonlims
+        self.latlims = latlims
 
     def drawDetected(self,output_png_dir='./'):
         """
@@ -931,8 +951,8 @@ class Plotter():
             suptitle=title,
             coast=True,
             latlines=30, lonlines=30,
-            lonlim=(-180, -60),
-            latlim=(0, -80),
+            lonlim=self.lonlims,
+            latlim=self.latlims,
             labels=True
         )
 

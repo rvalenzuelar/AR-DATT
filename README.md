@@ -13,9 +13,8 @@ Installation of AR-DATT needed packages can be achieved with micromamba package 
 ```bash
 micromamba create -n ardatt
 micromamba activate ardatt
-micromamba install python=3.10 xarray shapely descartes matplotlib=3.8.0 scipy scikit-learn pyproj fiona descartes rasterio cartopy -c conda-forge
+micromamba install python=3.11 xarray shapely descartes matplotlib=3.8.0 ultraplot scipy scikit-learn pyproj fiona rasterio cartopy -c conda-forge
 pip install opencv-python netcdf4
-pip install git+https://github.com/cvanelteren/proplot.git@v0.9.91
 ```
 
 Outputs
@@ -110,7 +109,7 @@ https://stackoverflow.com/questions/76074394/typeerror-multipolygon-object-is-no
 
 Both issues are in the following file (search the corresponding file in your system):
 ```bash
-/Users/raulvalenzuela/micromamba/envs/ardatt2/lib/python3.10/site-packages/descartes/patch.py
+/Users/raulvalenzuela/micromamba/envs/ardatt/lib/python3.11/site-packages/descartes/patch.py
 ```
 * Fix 1:
 
