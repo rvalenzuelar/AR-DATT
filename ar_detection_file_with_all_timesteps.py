@@ -19,7 +19,7 @@ from AR_DATT import ObjectTracker, Detector, Plotter
 
 def run(dates, ivt_thres, smooth):
 
-    ncp = '/Users/raulvalenzuela/Library/CloudStorage/Dropbox/PythonProjects/ar_detection/ERA5_ivt/'
+    ncp = './ERA5_ivt/'  # folder with the monthly ERA5 IVT files (edit)
     ncf = ncp + 'vertical_intergal_of_water_vapour_flux_sl_%Y_%m.nc'
 
     output_png_dir = './output_png/'
